@@ -14,15 +14,15 @@ separate compiler.
 
 ## Requirements
 
-- A licensed **Visual FoxPro 9** (SP2 recommended). This action neither contains nor downloads it. Either
-  - install it on a **self-hosted runner** and start it once interactively with the runner's user account, or
-  - keep it in your own **private** source repository, see [below](#keeping-foxpro-in-your-private-repository).
+- A licensed **Visual FoxPro 9** (SP2 recommended). This action neither contains nor downloads it, and there is
+  no way to build without a license, see [Licensing](#licensing).
+- A **self-hosted runner** with FoxPro installed. Start FoxPro once interactively with the runner's user account.
 - Every file the project references must be in the checkout or at the same path on the runner.
 
 | Runner | Notes |
 | --- | --- |
 | GitHub, Windows | Self-hosted runner with FoxPro installed. Recommended. |
-| GitHub, `windows-latest` | Only with FoxPro in your private repository. |
+| GitHub, `windows-latest` | Not recommended: FoxPro would have to be in your repository, see [Licensing](#licensing). |
 | Forgejo, Windows | Forgejo publishes no Windows binaries of its runner, but it can be built for Windows. Use a `host` label and have Node.js 24 in `PATH`. |
 | GitHub or Forgejo, Linux | Runs FoxPro through Wine. Experimental. Needs Wine with 32-bit support, a display (`xvfb-run`), and FoxPro installed in the Wine prefix of the runner's user. In a container, all of this and Node.js must be in the image. |
 
@@ -68,29 +68,6 @@ jobs:
           path: ${{ steps.foxpro.outputs.output-path }}
 ```
 
-### Keeping FoxPro in your private repository
-
-Copy the FoxPro installation folder into the private repository that holds your FoxPro source code, and point
-`vfp-path` at it:
-
-```yaml
-jobs:
-  build:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: Wissididom/FoxPro-Build-Action@main
-        with:
-          project: src/myapp.pjx
-          vfp-path: vfp9/vfp9.exe
-```
-
-- Whether FoxPro runs when it is only copied and not installed is untested. It may need further files, such as the
-  runtime DLLs from `Common Files\Microsoft Shared\VFP`, next to `vfp9.exe`. If it does not work, use a self-hosted
-  runner with FoxPro installed.
-- Check that your license allows storing FoxPro there and running it on the runner.
-- Never make such a repository public. Deleted files stay in the git history.
-
 ### Building from FoxBin2Prg text files
 
 If the repository contains text versions (`.pj2`, `.sc2`, `.vc2`, ...) instead of binaries, point the action at
@@ -118,6 +95,20 @@ If the repository contains text versions (`.pj2`, `.sc2`, `.vc2`, ...) instead o
 | `timeout-minutes` | `15` | Kill FoxPro after this time |
 
 Outputs: `output-path` (the built file) and `error-log` (the `.err` file, if there is one).
+
+## Licensing
+
+The compiler is part of `vfp9.exe`, so an automated build needs the same license as the IDE. The free runtime cannot
+build. This is how I read the license terms that come with VFP 9 (`eula.txt`); it is not legal advice, and your own
+copy may come with different terms:
+
+- **Licenses are per user.** "One user may install and use copies of the software to design, develop, test and
+  demonstrate your programs." Build servers are not mentioned. If several people trigger builds on one runner, the
+  cautious reading is that each of them needs a license.
+- **Do not put FoxPro in a repository**, not even a private one that others can access. The terms forbid making "more
+  copies of the software than specified" and to "publish the software for others to copy". They allow one backup copy,
+  only for reinstalling. Every clone would be another full copy, and deleted files stay in the git history.
+- **Only files listed in `redist.txt`** may be distributed with your program.
 
 ## Troubleshooting
 
