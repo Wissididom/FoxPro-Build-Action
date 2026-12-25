@@ -1,0 +1,41 @@
+name: Visual FoxPro Build
+description: Build a Visual FoxPro 9 project (.pjx) into an EXE, APP or DLL without opening the IDE.
+
+inputs:
+  project:
+    description: Path to the project (.pjx, or .pj2 together with foxbin2prg), relative to the workspace.
+    required: true
+  type:
+    description: What to build - exe, app, dll (single-threaded COM) or mtdll (multi-threaded COM).
+    default: exe
+  output:
+    description: Path of the file to create. Defaults to the project path with the extension for the chosen type.
+    default: ''
+  recompile:
+    description: Recompile all source in the project before building.
+    default: 'true'
+  fail-on-errors:
+    description: Fail when FoxPro writes a .err file (compile errors, unresolved references), even if a binary was created.
+    default: 'true'
+  foxbin2prg:
+    description: Path to FoxBin2Prg (.exe or .prg). When set, binaries are regenerated from the text sources (.pj2, .sc2, .vc2, ...) first.
+    default: ''
+  vfp-path:
+    description: Path to vfp9.exe. Defaults to the standard installation folder.
+    default: ''
+  wine:
+    description: Command used to start vfp9.exe on non-Windows runners, e.g. "xvfb-run -a wine".
+    default: wine
+  timeout-minutes:
+    description: Kill FoxPro after this many minutes. An unexpected dialog would otherwise block the job.
+    default: '15'
+
+outputs:
+  output-path:
+    description: Absolute path of the file that was built.
+  error-log:
+    description: Absolute path of the .err file, if FoxPro wrote one.
+
+runs:
+  using: node24
+  main: src/main.js

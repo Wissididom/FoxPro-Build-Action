@@ -1,0 +1,47 @@
+# Forgejo also picks up this file as long as there is no .forgejo/workflows directory.
+name: Test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node --test test/main.test.js
+
+  # Uses the real FoxPro if vfp9/vfp9.exe and test/sample/sample.pjx exist, otherwise a stand-in.
+  windows:
+    if: github.server_url == 'https://github.com' # Forgejo has no hosted Windows runners
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - id: vfp
+        shell: bash
+        run: |
+          if [ -f vfp9/vfp9.exe ] && [ -f test/sample/sample.pjx ]; then
+            echo "path=vfp9/vfp9.exe" >> "$GITHUB_OUTPUT"
+            echo "project=test/sample/sample.pjx" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Visual FoxPro 9 or the sample project is missing, so this run does NOT test a real FoxPro build. It needs vfp9/vfp9.exe and test/sample/sample.pjx."
+            mkdir "stand in"
+            go build -o "stand in/vfp9.exe" test/fake-vfp-windows/main.go
+            touch "stand in/sample.pjx"
+            echo "path=stand in/vfp9.exe" >> "$GITHUB_OUTPUT"
+            echo "project=stand in/sample.pjx" >> "$GITHUB_OUTPUT"
+          fi
+      - id: build
+        uses: ./
+        with:
+          project: ${{ steps.vfp.outputs.project }}
+          output: dist/sample.exe
+          vfp-path: ${{ steps.vfp.outputs.path }}
+          timeout-minutes: 5
+      - name: Check the output
+        shell: bash
+        env:
+          OUTPUT: ${{ steps.build.outputs.output-path }}
+        run: test -s "$OUTPUT"
