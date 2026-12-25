@@ -1,4 +1,4 @@
-// Stand-in for vfp9.exe, used by the Windows job as long as the real one is not available.
+// Stand-in for vfp9.exe, used by the Windows job because the real one is proprietary.
 // It checks that it was started correctly and reports success without building anything.
 package main
 
