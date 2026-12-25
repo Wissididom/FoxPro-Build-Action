@@ -110,6 +110,13 @@ copy may come with different terms:
   only for reinstalling. Every clone would be another full copy, and deleted files stay in the git history.
 - **Only files listed in `redist.txt`** may be distributed with your program.
 
+Microsoft offers both `eula.txt` and `redist.txt` as a
+[download](https://www.microsoft.com/en-us/download/details.aspx?id=17504)
+([announcement](https://learn.microsoft.com/en-us/archive/blogs/klevy/visual-foxpro-9-0-eula-posted-online)).
+
+This project is not affiliated with Microsoft and contains no part of Visual FoxPro. Its MIT license covers only the
+action itself.
+
 ## Troubleshooting
 
 - **Timeout:** FoxPro is probably waiting in a dialog nobody can see, typically "Locate file" for a missing file.
