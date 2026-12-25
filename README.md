@@ -8,9 +8,9 @@ It starts `vfp9.exe` hidden (`SCREEN=OFF`) and runs FoxPro's own
 command, or its APP/DLL equivalent. The IDE window is not needed, but **the FoxPro installation is**: there is no
 separate compiler.
 
-> **Not tested with a real FoxPro yet.** I don't have a licensed Visual FoxPro at home, so I could not try an actual
-> build. The automated tests use a stand-in for `vfp9.exe` and only cover the logic around it. If you try the action
-> with a real installation, please open an issue and tell me whether it worked.
+> **Unmaintained, and never tested with a real FoxPro.** I don't have a licensed Visual FoxPro at home, so I could not
+> try an actual build. The automated tests use a stand-in for `vfp9.exe` and only cover the logic around it. This
+> repository is archived: issues and pull requests are closed, but you are welcome to fork it.
 
 ## Requirements
 
@@ -38,7 +38,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - id: foxpro
-        uses: Wissididom/FoxPro-Build-Action@main
+        uses: Wissididom/FoxPro-Build-Action@v0.1.0
         with:
           project: src/myapp.pjx
           output: dist/myapp.exe
@@ -58,7 +58,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - id: foxpro
-        uses: https://your-forgejo.example/OWNER/FoxPro-Build-Action@main
+        uses: https://github.com/Wissididom/FoxPro-Build-Action@v0.1.0
         with:
           project: src/myapp.pjx
           wine: xvfb-run -a wine
